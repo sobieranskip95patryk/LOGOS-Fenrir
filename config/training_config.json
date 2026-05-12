@@ -1,0 +1,9 @@
+{
+  "optimizer": "spiral_adam",
+  "learning_rate": 0.001,
+  "spiral_momentum": 0.9,
+  "batch_size": 32,
+  "spiral_evolution": true,
+  "adaptive_spirals": true,
+  "convergence_threshold": 1e-6
+}

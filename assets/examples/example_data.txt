@@ -1,0 +1,1 @@
+Przykładowe dane wejściowe do testów SpiralMind-Nexus.

@@ -1,0 +1,20 @@
+{
+  "spiral_rnn": {
+    "spiral_factor": 1.618,
+    "spiral_layers": [64, 128, 256, 512],
+    "activation": "spiral_tanh",
+    "dropout": 0.1
+  },
+  "nexus_attention": {
+    "num_heads": 8,
+    "spiral_heads": 4,
+    "head_dim": 64,
+    "spiral_scaling": "dynamic"
+  },
+  "deep_spiral": {
+    "depths": [2, 2, 6, 2],
+    "widths": [96, 192, 384, 768],
+    "spiral_convolutions": true,
+    "residual_spirals": true
+  }
+}
