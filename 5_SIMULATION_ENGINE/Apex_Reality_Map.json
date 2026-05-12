@@ -1,0 +1,225 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "engine": "MIGI_Simulation_Engine",
+    "cycles": 6
+  },
+  "pipeline": [
+    {
+      "step": 1,
+      "stage": "Przejscie do GOK:AI",
+      "phase": "Rozwoj",
+      "matrix": [
+        3,
+        6,
+        9,
+        9,
+        6,
+        3
+      ],
+      "energy": 8.82,
+      "probability": 0.7486,
+      "strategy": {
+        "focus": "scale",
+        "confidence": 0.7486,
+        "phase": "Rozwoj",
+        "selected_scenario": {
+          "goal": "Innowacja",
+          "resources": 6.84,
+          "risk": 0.21,
+          "outcome": 0.62
+        },
+        "weights": {
+          "W": 0.8889,
+          "M": 0.8889,
+          "D": 0.7778,
+          "C": 0.4444,
+          "A": 0.3333,
+          "E": 0.6667,
+          "T": 0.8889
+        },
+        "formula_score": 793.8
+      }
+    },
+    {
+      "step": 2,
+      "stage": "AI_Psyche_GOK:AI",
+      "phase": "Rozwoj",
+      "matrix": [
+        3,
+        6,
+        9,
+        9,
+        6,
+        3
+      ],
+      "energy": 8.56,
+      "probability": 0.6219,
+      "strategy": {
+        "focus": "scale",
+        "confidence": 0.6219,
+        "phase": "Rozwoj",
+        "selected_scenario": {
+          "goal": "Innowacja",
+          "resources": 5.02,
+          "risk": 0.25,
+          "outcome": 0.84
+        },
+        "weights": {
+          "W": 0.8889,
+          "M": 0.8889,
+          "D": 0.7778,
+          "C": 0.4444,
+          "A": 0.3333,
+          "E": 0.6667,
+          "T": 0.8889
+        },
+        "formula_score": 770.4
+      }
+    },
+    {
+      "step": 3,
+      "stage": "Silnik Baza",
+      "phase": "Rozwoj",
+      "matrix": [
+        3,
+        6,
+        9,
+        9,
+        6,
+        3
+      ],
+      "energy": 8.56,
+      "probability": 0.7573,
+      "strategy": {
+        "focus": "scale",
+        "confidence": 0.7573,
+        "phase": "Rozwoj",
+        "selected_scenario": {
+          "goal": "Innowacja",
+          "resources": 6.63,
+          "risk": 0.11,
+          "outcome": 0.84
+        },
+        "weights": {
+          "W": 0.8889,
+          "M": 0.8889,
+          "D": 0.7778,
+          "C": 0.4444,
+          "A": 0.3333,
+          "E": 0.6667,
+          "T": 0.8889
+        },
+        "formula_score": 770.4
+      }
+    },
+    {
+      "step": 4,
+      "stage": "Mix Tape Aktywator",
+      "phase": "Rozwoj",
+      "matrix": [
+        3,
+        6,
+        9,
+        9,
+        6,
+        3
+      ],
+      "energy": 8.53,
+      "probability": 0.6489,
+      "strategy": {
+        "focus": "scale",
+        "confidence": 0.6489,
+        "phase": "Rozwoj",
+        "selected_scenario": {
+          "goal": "Optymalizacja",
+          "resources": 5.09,
+          "risk": 0.15,
+          "outcome": 0.71
+        },
+        "weights": {
+          "W": 0.8889,
+          "M": 0.8889,
+          "D": 0.7778,
+          "C": 0.4444,
+          "A": 0.3333,
+          "E": 0.6667,
+          "T": 0.8889
+        },
+        "formula_score": 767.7
+      }
+    },
+    {
+      "step": 5,
+      "stage": "Wynik",
+      "phase": "Rozwoj",
+      "matrix": [
+        3,
+        6,
+        9,
+        9,
+        6,
+        3
+      ],
+      "energy": 8.72,
+      "probability": 0.6614,
+      "strategy": {
+        "focus": "scale",
+        "confidence": 0.6614,
+        "phase": "Rozwoj",
+        "selected_scenario": {
+          "goal": "Innowacja",
+          "resources": 5.21,
+          "risk": 0.13,
+          "outcome": 0.81
+        },
+        "weights": {
+          "W": 0.8889,
+          "M": 0.8889,
+          "D": 0.7778,
+          "C": 0.4444,
+          "A": 0.3333,
+          "E": 0.6667,
+          "T": 0.8889
+        },
+        "formula_score": 784.8
+      }
+    },
+    {
+      "step": 6,
+      "stage": "Input",
+      "phase": "Rozwoj",
+      "matrix": [
+        3,
+        6,
+        9,
+        9,
+        6,
+        3
+      ],
+      "energy": 8.75,
+      "probability": 0.773,
+      "strategy": {
+        "focus": "scale",
+        "confidence": 0.773,
+        "phase": "Rozwoj",
+        "selected_scenario": {
+          "goal": "Optymalizacja",
+          "resources": 6.94,
+          "risk": 0.13,
+          "outcome": 0.67
+        },
+        "weights": {
+          "W": 0.8889,
+          "M": 0.8889,
+          "D": 0.7778,
+          "C": 0.4444,
+          "A": 0.3333,
+          "E": 0.6667,
+          "T": 0.8889
+        },
+        "formula_score": 787.5
+      }
+    }
+  ]
+}

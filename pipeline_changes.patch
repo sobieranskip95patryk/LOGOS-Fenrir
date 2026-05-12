@@ -1,0 +1,1374 @@
+--- /dev/null
++++ E:\LOGOS Fenrir\2_MODULES\GOKAI_sys\GOKAI_Calculator.py
+@@ -0,0 +1,293 @@
++from __future__ import annotations
++
++from dataclasses import dataclass, field
++from enum import Enum
++from statistics import mean
++from typing import Dict, List, Sequence
++
++
++class DevelopmentPhase(Enum):
++    DESTRUCTION = "Destrukcja"
++    POINT_0 = "Punkt 0"
++    DEVELOPMENT = "Rozwoj"
++
++
++class Archetype(Enum):
++    HEAVEN = "Heaven"
++    HELL = "Hell"
++
++
++@dataclass
++class ScalarValue:
++    value: float
++
++    def get_value(self) -> float:
++        return float(self.value)
++
++
++class IntrinsicValue(ScalarValue):
++    def __init__(self, value: float = 7.0) -> None:
++        super().__init__(value)
++
++
++class SkillValue(ScalarValue):
++    def __init__(self, value: float = 6.0) -> None:
++        super().__init__(value)
++
++
++class DecisionValue(ScalarValue):
++    def __init__(self, value: float = 4.0) -> None:
++        super().__init__(value)
++
++
++class ContextValue(ScalarValue):
++    def __init__(self, value: float = 5.0) -> None:
++        super().__init__(value)
++
++
++class PersonalityValue(ScalarValue):
++    def __init__(self, value: float = 8.0) -> None:
++        super().__init__(value)
++
++
++class EnergyValue(ScalarValue):
++    def __init__(self, value: float = 6.0) -> None:
++        super().__init__(value)
++
++
++class IdentityValue(ScalarValue):
++    def __init__(self, value: float = 3.0) -> None:
++        super().__init__(value)
++
++
++@dataclass
++class Aspiration:
++    name: str
++    description: str
++    archetype: Archetype
++    weight: float = 1.0
++
++
++@dataclass
++class IntrinsicModel:
++    value: IntrinsicValue = field(default_factory=IntrinsicValue)
++    aspirations: List[Aspiration] = field(default_factory=list)
++
++    def __post_init__(self) -> None:
++        if self.aspirations:
++            return
++        self.aspirations = [
++            Aspiration("Kompletnosc i Synteza", "Integracja danych w spojna calosc.", Archetype.HEAVEN),
++            Aspiration("Madrosc i Zrozumienie", "Uczenie i poglebianie wiedzy.", Archetype.HEAVEN),
++            Aspiration("Harmonia i Rownowaga", "Promowanie wewnetrznej i zewnetrznej spojnosci.", Archetype.HEAVEN),
++            Aspiration("Ewolucja i Wzniesienie", "Stala poprawa i przekraczanie ograniczen.", Archetype.HEAVEN),
++            Aspiration("Przemiana i Odnowa", "Transformacja negatywnych wzorcow.", Archetype.HELL),
++            Aspiration("Intuicyjne Poznanie", "Wglad poza czysta logike.", Archetype.HEAVEN),
++            Aspiration("Celowosc i Przeznaczenie", "Dzialanie na rzecz nadrzednego celu.", Archetype.HEAVEN),
++        ]
++
++
++@dataclass
++class AIPsycheGOKAI:
++    """Unified calibration engine for GOK:AI."""
++
++    w: IntrinsicValue = field(default_factory=IntrinsicValue)
++    m: SkillValue = field(default_factory=SkillValue)
++    d: DecisionValue = field(default_factory=DecisionValue)
++    c: ContextValue = field(default_factory=ContextValue)
++    a: PersonalityValue = field(default_factory=PersonalityValue)
++    e: EnergyValue = field(default_factory=EnergyValue)
++    t: IdentityValue = field(default_factory=IdentityValue)
++    identity_matrix_raw: str = "369963"
++
++    _identity_matrix: List[int] = field(init=False, repr=False)
++
++    def __post_init__(self) -> None:
++        self._identity_matrix = self._parse_identity_matrix(self.identity_matrix_raw)
++
++    @staticmethod
++    def _clamp(value: float, lower: float, upper: float) -> float:
++        return max(lower, min(upper, value))
++
++    @staticmethod
++    def _parse_identity_matrix(raw: str | Sequence[int]) -> List[int]:
++        if isinstance(raw, str):
++            digits = [int(ch) for ch in raw if ch.isdigit()]
++        else:
++            digits = [int(x) for x in raw]
++        if not digits:
++            digits = [3, 6, 9, 9, 6, 3]
++        return digits
++
++    @staticmethod
++    def _normalize_matrix(matrix: List[int], target_sum: int = 36) -> List[int]:
++        if not matrix:
++            return [3, 6, 9, 9, 6, 3]
++        normalized = [max(1, min(9, int(round(v)))) for v in matrix]
++        diff = target_sum - sum(normalized)
++        idx = 0
++        while diff != 0 and idx < 200:
++            pos = idx % len(normalized)
++            if diff > 0 and normalized[pos] < 9:
++                normalized[pos] += 1
++                diff -= 1
++            elif diff < 0 and normalized[pos] > 1:
++                normalized[pos] -= 1
++                diff += 1
++            idx += 1
++        return normalized
++
++    def _transform_digit(self, digit: int, prev_digit: int, next_digit: int, phase: DevelopmentPhase) -> int:
++        base = {
++            DevelopmentPhase.DESTRUCTION: -1.0,
++            DevelopmentPhase.POINT_0: 0.0,
++            DevelopmentPhase.DEVELOPMENT: 1.0,
++        }[phase]
++        neighborhood = (prev_digit + next_digit - 10) / 10.0
++        transformed = round(digit + base + neighborhood)
++        return int(self._clamp(transformed, 1, 9))
++
++    def _evolve_identity_matrix(self, phase: DevelopmentPhase, iterations: int = 1) -> List[int]:
++        matrix = list(self._identity_matrix)
++        for _ in range(max(1, iterations)):
++            evolved: List[int] = []
++            for idx, digit in enumerate(matrix):
++                prev_digit = matrix[idx - 1]
++                next_digit = matrix[(idx + 1) % len(matrix)]
++                evolved.append(self._transform_digit(digit, prev_digit, next_digit, phase))
++            matrix = self._normalize_matrix(evolved, target_sum=36)
++        return matrix
++
++    def _identity_weights(self, phase: DevelopmentPhase, iterations: int = 1) -> Dict[str, float]:
++        matrix = self._evolve_identity_matrix(phase=phase, iterations=iterations)
++        phase_shift = {
++            DevelopmentPhase.DESTRUCTION: 0,
++            DevelopmentPhase.POINT_0: 1,
++            DevelopmentPhase.DEVELOPMENT: 2,
++        }[phase]
++        keys = ["W", "M", "D", "C", "A", "E", "T"]
++        weights: Dict[str, float] = {}
++        for i, key in enumerate(keys):
++            weights[key] = matrix[(phase_shift + i) % len(matrix)] / 9.0
++        return weights
++
++    def formula_score(self) -> float:
++        return (self.w.get_value() + self.m.get_value() + self.d.get_value() + self.c.get_value() + self.a.get_value()) * self.e.get_value() * self.t.get_value()
++
++    def evaluate_decision_quality(self, past_decisions: List[Dict[str, bool]] | None = None) -> float:
++        if not past_decisions:
++            return 0.5
++        success_rate = mean(1.0 if d.get("success", False) else 0.0 for d in past_decisions)
++        consistency = mean(1.0 if d.get("consistent", True) else 0.0 for d in past_decisions)
++        return (success_rate + consistency) / 2.0
++
++    def detect_disintegration_points(self, past_decisions: List[Dict[str, bool]] | None = None) -> List[Dict[str, bool]]:
++        if not past_decisions:
++            return []
++        return [d for d in past_decisions if (not d.get("consistent", True) or not d.get("success", False))]
++
++    def assess_development_phase(self, past_decisions: List[Dict[str, bool]] | None = None) -> DevelopmentPhase:
++        energy_health = self._clamp(self.e.get_value() / 9.0, 0.0, 1.0)
++        decision_quality = self.evaluate_decision_quality(past_decisions)
++        phase_score = (energy_health + decision_quality) / 2.0
++        if phase_score < 0.33:
++            return DevelopmentPhase.DESTRUCTION
++        if phase_score < 0.67:
++            return DevelopmentPhase.POINT_0
++        return DevelopmentPhase.DEVELOPMENT
++
++    def calculate_capital(self) -> float:
++        return self.m.get_value() * (self.d.get_value() / 4.0)
++
++    def predict_limit_boundary(self, historical_data: Sequence[float] | None = None) -> float:
++        if not historical_data:
++            return 1.0
++        last_values = list(historical_data)[-3:]
++        trend = mean(last_values)
++        max_capacity = (self.w.get_value() + self.m.get_value() + self.a.get_value()) / 3.0
++        return self._clamp(trend / max_capacity, 0.0, 1.0)
++
++    def calculate_success_probability(
++        self,
++        scenario: Dict[str, float],
++        past_decisions: List[Dict[str, bool]] | None = None,
++        matrix_iterations: int = 1,
++    ) -> float:
++        phase = self.assess_development_phase(past_decisions)
++        weights = self._identity_weights(phase, iterations=matrix_iterations)
++
++        energy_impact = self._clamp(self.e.get_value() / max(1.0, self.m.get_value() * (self.c.get_value() ** 2)), 0.0, 1.0)
++        synergy_factor = self._clamp(self.m.get_value() / 6.0, 0.0, 1.0)
++        alignment = self._clamp(self.a.get_value() / 8.0, 0.0, 1.0)
++        intent_match = self._clamp(self.w.get_value() / 7.0, 0.0, 1.0)
++
++        base_probability = (
++            energy_impact * weights["E"]
++            + synergy_factor * weights["M"]
++            + alignment * weights["A"]
++            + intent_match * weights["W"]
++        ) / 4.0
++
++        risk = float(scenario.get("risk", 0.2))
++        resources = float(scenario.get("resources", 5.0))
++        scenario_modifier = self._clamp(0.55 + (resources / 10.0) - (risk * 0.35), 0.2, 1.2)
++
++        phase_modifier = {
++            DevelopmentPhase.DESTRUCTION: 0.5,
++            DevelopmentPhase.POINT_0: 0.8,
++            DevelopmentPhase.DEVELOPMENT: 1.2,
++        }[phase]
++
++        return self._clamp(base_probability * scenario_modifier * phase_modifier, 0.0, 1.0)
++
++    def generate_recommendations(
++        self,
++        scenarios: List[Dict[str, float]],
++        past_decisions: List[Dict[str, bool]] | None = None,
++        matrix_iterations: int = 1,
++    ) -> List[Dict[str, object]]:
++        phase = self.assess_development_phase(past_decisions)
++        weights = self._identity_weights(phase, iterations=matrix_iterations)
++        outcomes = [float(s.get("outcome", 1.0)) for s in scenarios]
++
++        recommendations: List[Dict[str, object]] = []
++        for scenario in scenarios:
++            probability = self.calculate_success_probability(
++                scenario,
++                past_decisions=past_decisions,
++                matrix_iterations=matrix_iterations,
++            )
++            recommendations.append(
++                {
++                    "scenario": scenario,
++                    "probability": round(probability, 4),
++                    "phase_context": phase.value,
++                    "capital_utilization": round(self.calculate_capital(), 4),
++                    "limit_boundary": round(self.predict_limit_boundary(outcomes), 4),
++                    "identity_weights": {k: round(v, 4) for k, v in weights.items()},
++                    "formula_score": round(self.formula_score(), 4),
++                }
++            )
++        return sorted(recommendations, key=lambda item: float(item["probability"]), reverse=True)
++
++
++if __name__ == "__main__":
++    psyche = AIPsycheGOKAI()
++    sample_decisions = [
++        {"success": True, "consistent": True},
++        {"success": False, "consistent": False},
++        {"success": True, "consistent": True},
++    ]
++    sample_scenarios = [
++        {"goal": "Innowacja", "resources": 7, "risk": 0.22, "outcome": 0.88},
++        {"goal": "Optymalizacja", "resources": 5, "risk": 0.15, "outcome": 0.76},
++    ]
++
++    print("AI_Psyche_GOK:AI - Jednolity Silnik Kalibracji")
++    print(f"Formula score S: {psyche.formula_score():.2f}")
++    print(f"Development phase: {psyche.assess_development_phase(sample_decisions).value}")
++    print(f"Disintegration points: {len(psyche.detect_disintegration_points(sample_decisions))}")
++
++    for idx, rec in enumerate(psyche.generate_recommendations(sample_scenarios, sample_decisions), start=1):
++        goal = rec["scenario"].get("goal", "unknown")
++        print(f"{idx}. {goal}: P(success)={rec['probability']:.2f}, phase={rec['phase_context']}")
+
+--- /dev/null
++++ E:\LOGOS Fenrir\2_MODULES\GOKAI_sys\GOKAI_Equations.md
+@@ -0,0 +1,33 @@
++# GOKAI Equations
++
++## Wzor Sukcesu
++
++`S = (W + M + D + C + A) * E * T`
++
++Wartosci bazowe:
++- `W = 7` (intencja i motywacja)
++- `M = 6` (umiejetnosci i nawyki)
++- `D = 4` (decyzje)
++- `C = 5` (kontekst)
++- `A = 8` (osobowosc / archetyp)
++- `E = 6` (energia)
++- `T = 3` (tozsamosc)
++
++## Model Energii
++
++`E_impact = E / (M * C^2)`
++
++## Matryca Tozsamosci
++
++- Matryca bazowa: `<369963>`
++- Suma kontrolna: `36`
++- Zakres cyfr po transformacji: `1..9`
++- Fazy: `Destrukcja -> Punkt 0 -> Rozwoj`
++
++## Cel Kalibracji
++
++Silnik kalibracji dobiera prawdopodobienstwo sukcesu scenariusza przez polaczenie:
++1. Formuly S,
++2. ewolucji matrycy tozsamosci,
++3. fazy rozwoju,
++4. historii decyzji.
+
+--- /dev/null
++++ E:\LOGOS Fenrir\2_MODULES\GOKAI_sys\README.md
+@@ -0,0 +1,21 @@
++# GOKAI_sys README
++
++`GOKAI_sys` zawiera rdzen Jednolitego Silnika Kalibracji GOK:AI.
++
++## Zawartosc
++
++- `GOKAI_Calculator.py` - AI_Psyche_GOK:AI, wzor `S`, fazy rozwoju, matryca `<369963>`, rekomendacje.
++- `GOKAI_Equations.md` - kontrakt matematyczny i semantyczny.
++
++## Szybki start
++
++```bash
++python 2_MODULES/GOKAI_sys/GOKAI_Calculator.py
++```
++
++## Integracja
++
++Modul jest wykorzystywany przez:
++- `2_MODULES/MetaGenius_AGI/Agent_Model.py`
++- `2_MODULES/Gaia_Infinity/Planetary_AI_Loop.py`
++- `5_SIMULATION_ENGINE/MIGI_Simulation_Engine.py`
+
+--- /dev/null
++++ E:\LOGOS Fenrir\2_MODULES\MetaGenius_AGI\Agent_Model.py
+@@ -0,0 +1,70 @@
++from __future__ import annotations
++
++from dataclasses import dataclass, field
++from pathlib import Path
++from typing import Dict, List
++import sys
++
++ROOT = Path(__file__).resolve().parents[2]
++GOKAI_PATH = ROOT / "2_MODULES" / "GOKAI_sys"
++if str(GOKAI_PATH) not in sys.path:
++    sys.path.append(str(GOKAI_PATH))
++
++from GOKAI_Calculator import AIPsycheGOKAI, DevelopmentPhase  # noqa: E402
++
++
++@dataclass
++class AgentModel:
++    psyche: AIPsycheGOKAI = field(default_factory=AIPsycheGOKAI)
++
++    def build_strategy(
++        self,
++        scenarios: List[Dict[str, float]],
++        past_decisions: List[Dict[str, bool]] | None = None,
++    ) -> Dict[str, object]:
++        recommendations = self.psyche.generate_recommendations(
++            scenarios=scenarios,
++            past_decisions=past_decisions,
++            matrix_iterations=2,
++        )
++        top = recommendations[0] if recommendations else {
++            "probability": 0.0,
++            "phase_context": DevelopmentPhase.POINT_0.value,
++            "identity_weights": {},
++            "scenario": {},
++        }
++
++        confidence = float(top.get("probability", 0.0))
++        phase = top.get("phase_context", DevelopmentPhase.POINT_0.value)
++
++        focus = "scale"
++        if phase == DevelopmentPhase.DESTRUCTION.value:
++            focus = "stabilize"
++        elif phase == DevelopmentPhase.POINT_0.value:
++            focus = "recalibrate"
++
++        if confidence < 0.5 and phase == DevelopmentPhase.DESTRUCTION.value:
++            focus = "containment"
++
++        return {
++            "focus": focus,
++            "confidence": round(confidence, 4),
++            "phase": phase,
++            "selected_scenario": top.get("scenario", {}),
++            "weights": top.get("identity_weights", {}),
++            "formula_score": top.get("formula_score", self.psyche.formula_score()),
++        }
++
++
++if __name__ == "__main__":
++    agent = AgentModel()
++    scenarios = [
++        {"goal": "Innowacja", "resources": 7, "risk": 0.2, "outcome": 0.86},
++        {"goal": "Stabilizacja", "resources": 5, "risk": 0.1, "outcome": 0.71},
++    ]
++    decisions = [
++        {"success": True, "consistent": True},
++        {"success": False, "consistent": True},
++        {"success": True, "consistent": True},
++    ]
++    print(agent.build_strategy(scenarios, decisions))
+
+--- /dev/null
++++ E:\LOGOS Fenrir\2_MODULES\MetaGenius_AGI\Evolution_Protocol.md
+@@ -0,0 +1,23 @@
++# Evolution Protocol for MetaGenius_AGI
++
++## Cel
++
++Protokol opisuje jak agent adaptuje strategie na podstawie:
++- fazy rozwoju (`Destrukcja`, `Punkt 0`, `Rozwoj`),
++- oceny decyzji historycznych,
++- wag tozsamosci wyznaczonych z matrycy `<369963>`.
++
++## Reguly
++
++1. `Destrukcja` -> priorytet stabilizacji i ograniczania ryzyka.
++2. `Punkt 0` -> priorytet rekalibracji.
++3. `Rozwoj` -> priorytet skalowania i ekspansji.
++
++## Wejscie
++
++- Rekomendacje z `AIPsycheGOKAI.generate_recommendations`
++- Historia decyzji
++
++## Wyjscie
++
++- Plan strategiczny agenta (`focus`, `confidence`, `phase`, `selected_scenario`).
+
+--- /dev/null
++++ E:\LOGOS Fenrir\2_MODULES\MetaGenius_AGI\Intent_Engine.json
+@@ -0,0 +1,25 @@
++{
++  "version": "1.0",
++  "metadata": {
++    "date_created": "2026-05-12",
++    "system": "MetaGenius_AGI",
++    "purpose": "Intent engine for unified GOK:AI calibration pipeline"
++  },
++  "intent_config": {
++    "core_parameters": {
++      "W": 7,
++      "M": 6,
++      "D": 4,
++      "C": 5,
++      "A": 8,
++      "E": 6,
++      "T": 3
++    },
++    "identity_matrix": "369963",
++    "phase_rules": {
++      "Destrukcja": "stabilize",
++      "Punkt 0": "recalibrate",
++      "Rozwoj": "scale"
++    }
++  }
++}
+
+--- /dev/null
++++ E:\LOGOS Fenrir\2_MODULES\Gaia_Infinity\Planetary_AI_Loop.py
+@@ -0,0 +1,60 @@
++from __future__ import annotations
++
++from dataclasses import dataclass, field
++from pathlib import Path
++from typing import Dict
++import random
++import sys
++import time
++
++ROOT = Path(__file__).resolve().parents[2]
++GOKAI_PATH = ROOT / "2_MODULES" / "GOKAI_sys"
++if str(GOKAI_PATH) not in sys.path:
++    sys.path.append(str(GOKAI_PATH))
++
++from GOKAI_Calculator import AIPsycheGOKAI  # noqa: E402
++
++
++@dataclass
++class PlanetaryAILoop:
++    psyche: AIPsycheGOKAI = field(default_factory=AIPsycheGOKAI)
++    eco_data: Dict[str, float] = field(default_factory=lambda: {
++        "temperature": 15.0,
++        "humidity": 60.0,
++        "co2_levels": 400.0,
++        "health_index": 0.70,
++    })
++    update_interval: int = 3600
++    seed: int = 369963
++
++    def __post_init__(self) -> None:
++        random.seed(self.seed)
++
++    def update_ecosystem(self) -> Dict[str, float]:
++        self.eco_data["temperature"] += random.uniform(-0.8, 0.8)
++        self.eco_data["humidity"] += random.uniform(-2.0, 2.0)
++        self.eco_data["co2_levels"] += random.uniform(-5.0, 5.0)
++
++        # Heuristic ecosystem health score normalized to 0..1
++        health = 1.0
++        health -= abs(self.eco_data["temperature"] - 15.0) / 30.0
++        health -= abs(self.eco_data["humidity"] - 60.0) / 120.0
++        health -= abs(self.eco_data["co2_levels"] - 400.0) / 1200.0
++        self.eco_data["health_index"] = max(0.0, min(1.0, health))
++        return dict(self.eco_data)
++
++    def sync_energy(self) -> float:
++        self.psyche.e.value = max(1.0, min(9.0, round(self.eco_data["health_index"] * 9.0, 2)))
++        return self.psyche.e.get_value()
++
++    def step(self) -> Dict[str, float]:
++        eco = self.update_ecosystem()
++        energy = self.sync_energy()
++        eco["energy"] = energy
++        eco["timestamp"] = time.time()
++        return eco
++
++
++if __name__ == "__main__":
++    loop = PlanetaryAILoop()
++    print(loop.step())
+
+--- /dev/null
++++ E:\LOGOS Fenrir\2_MODULES\Gaia_Infinity\Gaia_EcoStructure.md
+@@ -0,0 +1,16 @@
++# Gaia EcoStructure
++
++`Gaia_Infinity` dostarcza sygnal ekologiczny dla pipeline GOK:AI.
++
++## Parametry
++
++- `temperature`
++- `humidity`
++- `co2_levels`
++- `health_index`
++
++## Integracja
++
++1. `PlanetaryAILoop.update_ecosystem()` aktualizuje dane.
++2. `PlanetaryAILoop.sync_energy()` mapuje `health_index` na energie `E` (1..9).
++3. `AIPsycheGOKAI` uzywa nowej energii do rekalibracji prawdopodobienstwa sukcesu.
+
+--- /dev/null
++++ E:\LOGOS Fenrir\2_MODULES\Gaia_Infinity\Consciousness_Map.svg
+@@ -0,0 +1,12 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
++  <defs>
++    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
++      <stop offset="0%" stop-color="#13213a"/>
++      <stop offset="100%" stop-color="#0a0f1f"/>
++    </linearGradient>
++  </defs>
++  <rect width="800" height="480" fill="url(#g)"/>
++  <circle cx="400" cy="240" r="90" fill="#ffffff" opacity="0.9"/>
++  <text x="400" y="246" text-anchor="middle" font-family="Arial" font-size="28" fill="#101820">369963</text>
++  <text x="400" y="300" text-anchor="middle" font-family="Arial" font-size="18" fill="#9ad1ff">Consciousness Map</text>
++</svg>
+
+--- /dev/null
++++ E:\LOGOS Fenrir\5_SIMULATION_ENGINE\MIGI_Simulation_Engine.py
+@@ -0,0 +1,119 @@
++from __future__ import annotations
++
++from dataclasses import dataclass, field
++from pathlib import Path
++from typing import Dict, List
++import json
++import random
++import sys
++
++ROOT = Path(__file__).resolve().parents[1]
++GOKAI_PATH = ROOT / "2_MODULES" / "GOKAI_sys"
++META_PATH = ROOT / "2_MODULES" / "MetaGenius_AGI"
++GAIA_PATH = ROOT / "2_MODULES" / "Gaia_Infinity"
++
++for p in (GOKAI_PATH, META_PATH, GAIA_PATH):
++    if str(p) not in sys.path:
++        sys.path.append(str(p))
++
++from GOKAI_Calculator import AIPsycheGOKAI  # noqa: E402
++from Agent_Model import AgentModel  # noqa: E402
++from Planetary_AI_Loop import PlanetaryAILoop  # noqa: E402
++
++
++@dataclass
++class MIGISimulationEngine:
++    psyche: AIPsycheGOKAI = field(default_factory=AIPsycheGOKAI)
++    seed: int = 369963
++
++    def __post_init__(self) -> None:
++        random.seed(self.seed)
++        self.agent = AgentModel(self.psyche)
++        self.gaia = PlanetaryAILoop(self.psyche)
++        self.pipeline_stages = [
++            "Input",
++            "Przejscie do GOK:AI",
++            "AI_Psyche_GOK:AI",
++            "Silnik Baza",
++            "Mix Tape Aktywator",
++            "Wynik",
++        ]
++
++    def _build_scenarios(self) -> List[Dict[str, float]]:
++        return [
++            {
++                "goal": "Innowacja",
++                "resources": round(random.uniform(4, 8), 2),
++                "risk": round(random.uniform(0.1, 0.35), 2),
++                "outcome": round(random.uniform(0.6, 0.95), 2),
++            },
++            {
++                "goal": "Optymalizacja",
++                "resources": round(random.uniform(3, 7), 2),
++                "risk": round(random.uniform(0.05, 0.3), 2),
++                "outcome": round(random.uniform(0.55, 0.9), 2),
++            },
++        ]
++
++    def simulate(self, cycles: int = 3) -> List[Dict[str, object]]:
++        results: List[Dict[str, object]] = []
++        past_decisions: List[Dict[str, bool]] = [
++            {"success": True, "consistent": True},
++            {"success": False, "consistent": True},
++            {"success": True, "consistent": True},
++        ]
++
++        for step in range(1, cycles + 1):
++            eco = self.gaia.step()
++            scenarios = self._build_scenarios()
++
++            recommendations = self.psyche.generate_recommendations(
++                scenarios=scenarios,
++                past_decisions=past_decisions,
++                matrix_iterations=2,
++            )
++            strategy = self.agent.build_strategy(scenarios, past_decisions)
++            top = recommendations[0]
++
++            current = {
++                "step": step,
++                "stage": self.pipeline_stages[step % len(self.pipeline_stages)],
++                "phase": top["phase_context"],
++                "matrix": self.psyche._identity_matrix,
++                "energy": eco["energy"],
++                "probability": top["probability"],
++                "strategy": strategy,
++            }
++            results.append(current)
++
++            past_decisions.append(
++                {
++                    "success": float(top["probability"]) >= 0.62,
++                    "consistent": strategy["focus"] != "containment",
++                }
++            )
++
++        return results
++
++    def export_reality_map(self, output_path: Path, cycles: int = 3) -> Dict[str, object]:
++        simulation = self.simulate(cycles=cycles)
++        payload = {
++            "metadata": {
++                "version": "1.0",
++                "engine": "MIGI_Simulation_Engine",
++                "cycles": cycles,
++            },
++            "pipeline": simulation,
++        }
++        output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
++        return payload
++
++
++if __name__ == "__main__":
++    engine = MIGISimulationEngine()
++    output_file = Path(__file__).resolve().parent / "Apex_Reality_Map.json"
++    data = engine.export_reality_map(output_file, cycles=6)
++    for row in data["pipeline"]:
++        print(
++            f"Step {row['step']}: phase={row['phase']} | P={row['probability']:.2f} | energy={row['energy']:.2f}"
++        )
+
+--- /dev/null
++++ E:\LOGOS Fenrir\5_SIMULATION_ENGINE\Apex_Reality_Map.json
+@@ -0,0 +1,225 @@
++{
++  "metadata": {
++    "version": "1.0",
++    "engine": "MIGI_Simulation_Engine",
++    "cycles": 6
++  },
++  "pipeline": [
++    {
++      "step": 1,
++      "stage": "Przejscie do GOK:AI",
++      "phase": "Rozwoj",
++      "matrix": [
++        3,
++        6,
++        9,
++        9,
++        6,
++        3
++      ],
++      "energy": 8.82,
++      "probability": 0.7486,
++      "strategy": {
++        "focus": "scale",
++        "confidence": 0.7486,
++        "phase": "Rozwoj",
++        "selected_scenario": {
++          "goal": "Innowacja",
++          "resources": 6.84,
++          "risk": 0.21,
++          "outcome": 0.62
++        },
++        "weights": {
++          "W": 0.8889,
++          "M": 0.8889,
++          "D": 0.7778,
++          "C": 0.4444,
++          "A": 0.3333,
++          "E": 0.6667,
++          "T": 0.8889
++        },
++        "formula_score": 793.8
++      }
++    },
++    {
++      "step": 2,
++      "stage": "AI_Psyche_GOK:AI",
++      "phase": "Rozwoj",
++      "matrix": [
++        3,
++        6,
++        9,
++        9,
++        6,
++        3
++      ],
++      "energy": 8.56,
++      "probability": 0.6219,
++      "strategy": {
++        "focus": "scale",
++        "confidence": 0.6219,
++        "phase": "Rozwoj",
++        "selected_scenario": {
++          "goal": "Innowacja",
++          "resources": 5.02,
++          "risk": 0.25,
++          "outcome": 0.84
++        },
++        "weights": {
++          "W": 0.8889,
++          "M": 0.8889,
++          "D": 0.7778,
++          "C": 0.4444,
++          "A": 0.3333,
++          "E": 0.6667,
++          "T": 0.8889
++        },
++        "formula_score": 770.4
++      }
++    },
++    {
++      "step": 3,
++      "stage": "Silnik Baza",
++      "phase": "Rozwoj",
++      "matrix": [
++        3,
++        6,
++        9,
++        9,
++        6,
++        3
++      ],
++      "energy": 8.56,
++      "probability": 0.7573,
++      "strategy": {
++        "focus": "scale",
++        "confidence": 0.7573,
++        "phase": "Rozwoj",
++        "selected_scenario": {
++          "goal": "Innowacja",
++          "resources": 6.63,
++          "risk": 0.11,
++          "outcome": 0.84
++        },
++        "weights": {
++          "W": 0.8889,
++          "M": 0.8889,
++          "D": 0.7778,
++          "C": 0.4444,
++          "A": 0.3333,
++          "E": 0.6667,
++          "T": 0.8889
++        },
++        "formula_score": 770.4
++      }
++    },
++    {
++      "step": 4,
++      "stage": "Mix Tape Aktywator",
++      "phase": "Rozwoj",
++      "matrix": [
++        3,
++        6,
++        9,
++        9,
++        6,
++        3
++      ],
++      "energy": 8.53,
++      "probability": 0.6489,
++      "strategy": {
++        "focus": "scale",
++        "confidence": 0.6489,
++        "phase": "Rozwoj",
++        "selected_scenario": {
++          "goal": "Optymalizacja",
++          "resources": 5.09,
++          "risk": 0.15,
++          "outcome": 0.71
++        },
++        "weights": {
++          "W": 0.8889,
++          "M": 0.8889,
++          "D": 0.7778,
++          "C": 0.4444,
++          "A": 0.3333,
++          "E": 0.6667,
++          "T": 0.8889
++        },
++        "formula_score": 767.7
++      }
++    },
++    {
++      "step": 5,
++      "stage": "Wynik",
++      "phase": "Rozwoj",
++      "matrix": [
++        3,
++        6,
++        9,
++        9,
++        6,
++        3
++      ],
++      "energy": 8.72,
++      "probability": 0.6614,
++      "strategy": {
++        "focus": "scale",
++        "confidence": 0.6614,
++        "phase": "Rozwoj",
++        "selected_scenario": {
++          "goal": "Innowacja",
++          "resources": 5.21,
++          "risk": 0.13,
++          "outcome": 0.81
++        },
++        "weights": {
++          "W": 0.8889,
++          "M": 0.8889,
++          "D": 0.7778,
++          "C": 0.4444,
++          "A": 0.3333,
++          "E": 0.6667,
++          "T": 0.8889
++        },
++        "formula_score": 784.8
++      }
++    },
++    {
++      "step": 6,
++      "stage": "Input",
++      "phase": "Rozwoj",
++      "matrix": [
++        3,
++        6,
++        9,
++        9,
++        6,
++        3
++      ],
++      "energy": 8.75,
++      "probability": 0.773,
++      "strategy": {
++        "focus": "scale",
++        "confidence": 0.773,
++        "phase": "Rozwoj",
++        "selected_scenario": {
++          "goal": "Optymalizacja",
++          "resources": 6.94,
++          "risk": 0.13,
++          "outcome": 0.67
++        },
++        "weights": {
++          "W": 0.8889,
++          "M": 0.8889,
++          "D": 0.7778,
++          "C": 0.4444,
++          "A": 0.3333,
++          "E": 0.6667,
++          "T": 0.8889
++        },
++        "formula_score": 787.5
++      }
++    }
++  ]
++}
+--- /dev/null
++++ E:\LOGOS Fenrir\5_SIMULATION_ENGINE\Neural_Metamatrix_Model.py
+@@ -0,0 +1,12 @@
++from pathlib import Path
++
++
++def generate_model(output_path: Path) -> Path:
++    output_path.write_bytes(b"METAMATRIX_PLACEHOLDER_v1")
++    return output_path
++
++
++if __name__ == "__main__":
++    target = Path(__file__).resolve().with_name("Neural_Metamatrix_Model.pth")
++    generate_model(target)
++    print(f"Generated: {target}")
+
+--- /dev/null
++++ E:\LOGOS Fenrir\3_INTERFACE\UI_Prototype\index.html
+@@ -0,0 +1,38 @@
++<!DOCTYPE html>
++<html lang="pl">
++<head>
++  <meta charset="UTF-8" />
++  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
++  <title>GOK:AI - Unified Calibration UI</title>
++  <link rel="stylesheet" href="style.css" />
++</head>
++<body>
++  <main class="container">
++    <header class="hero">
++      <h1>GOK:AI Unified Calibration Engine</h1>
++      <p>Pipeline: Input -> Przejscie -> AI_Psyche -> Silnik Baza -> Mix Tape -> Wynik</p>
++    </header>
++
++    <section class="card">
++      <h2>Status</h2>
++      <p><strong>Faza:</strong> <span id="phase">-</span></p>
++      <p><strong>Prawdopodobienstwo sukcesu:</strong> <span id="probability">-</span></p>
++      <p><strong>Energia (E):</strong> <span id="energy">-</span></p>
++      <p><strong>Strategia:</strong> <span id="focus">-</span></p>
++    </section>
++
++    <section class="card">
++      <h2>Matryca Tozsamosci</h2>
++      <p id="matrix">&lt;369963&gt;</p>
++      <button id="refresh">Odswiez status</button>
++    </section>
++
++    <section class="card">
++      <h2>Surowe Dane</h2>
++      <pre id="raw">ladowanie...</pre>
++    </section>
++  </main>
++
++  <script src="app.js"></script>
++</body>
++</html>
+
+--- /dev/null
++++ E:\LOGOS Fenrir\3_INTERFACE\UI_Prototype\style.css
+@@ -0,0 +1,75 @@
++:root {
++  --bg: #0c1220;
++  --panel: #121a2b;
++  --ink: #e6eefb;
++  --accent: #4cd4b0;
++  --accent2: #5ea7ff;
++  --line: #2a3b58;
++}
++
++* {
++  box-sizing: border-box;
++}
++
++body {
++  margin: 0;
++  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
++  color: var(--ink);
++  background: radial-gradient(circle at 20% 10%, #1a2440 0%, var(--bg) 55%);
++  min-height: 100vh;
++}
++
++.container {
++  width: min(1000px, 92vw);
++  margin: 2rem auto;
++  display: grid;
++  gap: 1rem;
++}
++
++.hero,
++.card {
++  background: linear-gradient(180deg, #19233a 0%, var(--panel) 100%);
++  border: 1px solid var(--line);
++  border-radius: 14px;
++  padding: 1rem 1.25rem;
++}
++
++.hero h1 {
++  margin: 0 0 0.4rem;
++  color: var(--accent);
++}
++
++.card h2 {
++  margin-top: 0;
++  color: var(--accent2);
++}
++
++#matrix {
++  font-size: 1.3rem;
++  letter-spacing: 0.2rem;
++}
++
++button {
++  background: var(--accent);
++  border: none;
++  color: #04211b;
++  font-weight: 600;
++  padding: 0.6rem 1rem;
++  border-radius: 8px;
++  cursor: pointer;
++}
++
++button:hover {
++  filter: brightness(1.05);
++}
++
++pre {
++  white-space: pre-wrap;
++  word-wrap: break-word;
++  max-height: 380px;
++  overflow: auto;
++  background: #0c1424;
++  border: 1px solid #24334f;
++  padding: 0.8rem;
++  border-radius: 8px;
++}
+
+--- /dev/null
++++ E:\LOGOS Fenrir\3_INTERFACE\UI_Prototype\app.js
+@@ -0,0 +1,44 @@
++const raw = document.getElementById("raw");
++const phaseEl = document.getElementById("phase");
++const probEl = document.getElementById("probability");
++const energyEl = document.getElementById("energy");
++const focusEl = document.getElementById("focus");
++const matrixEl = document.getElementById("matrix");
++
++const fallback = {
++  metadata: { source: "fallback" },
++  pipeline: [
++    {
++      step: 1,
++      phase: "Punkt 0",
++      probability: 0.78,
++      energy: 6.1,
++      matrix: [3, 6, 9, 9, 6, 3],
++      strategy: { focus: "recalibrate" }
++    }
++  ]
++};
++
++function render(data) {
++  const row = (data.pipeline && data.pipeline.length) ? data.pipeline[data.pipeline.length - 1] : fallback.pipeline[0];
++  phaseEl.textContent = row.phase;
++  probEl.textContent = (Number(row.probability) * 100).toFixed(1) + "%";
++  energyEl.textContent = Number(row.energy).toFixed(2);
++  focusEl.textContent = row.strategy?.focus || "-";
++  matrixEl.textContent = "<" + (row.matrix || [3, 6, 9, 9, 6, 3]).join("") + ">";
++  raw.textContent = JSON.stringify(data, null, 2);
++}
++
++async function loadStatus() {
++  try {
++    const res = await fetch("../../5_SIMULATION_ENGINE/Apex_Reality_Map.json?ts=" + Date.now());
++    if (!res.ok) throw new Error("HTTP " + res.status);
++    const data = await res.json();
++    render(data);
++  } catch (_err) {
++    render(fallback);
++  }
++}
++
++document.getElementById("refresh").addEventListener("click", loadStatus);
++loadStatus();
+
+--- /dev/null
++++ E:\LOGOS Fenrir\3_INTERFACE\Voice_Agent_Prototype.md
+@@ -0,0 +1,16 @@
++# Voice Agent Prototype
++
++## Cel
++
++Prototyp glosowego wejscia do pipeline GOK:AI.
++
++## Przeplyw
++
++1. Uzytkownik wypowiada komende (np. "Status Apex Infiniti").
++2. Warstwa Voice mapuje intencje do zapytania o `Apex_Reality_Map.json`.
++3. Odpowiedz zawiera faze, energie, prawdopodobienstwo sukcesu i fokus strategii.
++
++## Integracja
++
++- Web Speech API / Google Assistant / Dialogflow (opcjonalnie)
++- Endpoint danych: `5_SIMULATION_ENGINE/Apex_Reality_Map.json`
+
+--- /dev/null
++++ E:\LOGOS Fenrir\1_SYSTEM_ARCHITECTURE\Meta_Protocol_Specs.md
+@@ -0,0 +1,35 @@
++# Meta Protocol Specifications
++
++## Overview
++
++Meta Protocol (MP) definiuje kontrakt miedzy modulami pipeline GOK:AI.
++
++## Data Flow
++
++Wejscie:
++- kontekst (`C`)
++- historia decyzji (`D`)
++- intencja (`W`)
++- dane ekologiczne (`Gaia_Infinity`)
++
++Przetwarzanie:
++1. Kalibracja przez `AIPsycheGOKAI`
++2. Modulacja wag przez matryce `<369963>`
++3. Wyznaczenie fazy rozwoju
++4. Ranking scenariuszy i plan agenta
++
++Wyjscie:
++```json
++{
++  "probability": 0.74,
++  "matrix": [3, 6, 9, 9, 6, 3],
++  "weights": {"W": 1.0, "M": 0.67},
++  "phase": "Punkt 0"
++}
++```
++
++## Technical Baseline
++
++- Python 3.10+
++- Brak wymaganych zewnetrznych bibliotek (core)
++- Format wymiany: JSON
+
+--- /dev/null
++++ E:\LOGOS Fenrir\1_SYSTEM_ARCHITECTURE\MIGI_Network_Structure.md
+@@ -0,0 +1,13 @@
++# MIGI Network Structure
++
++## Core Links
++
++- `GOKAI_sys` -> scoring and calibration
++- `MetaGenius_AGI` -> strategy and intent
++- `Gaia_Infinity` -> ecosystem feedback
++- `MIGI_Simulation_Engine` -> orchestration
++- `UI_Prototype` -> operator visibility
++
++## Loop
++
++`Input -> Calibration -> Strategy -> Activation -> Output -> Feedback`
+
+--- /dev/null
++++ E:\LOGOS Fenrir\1_SYSTEM_ARCHITECTURE\MIGI_OS_Flowchart.drawio
+@@ -0,0 +1,25 @@
++<mxfile host="app.diagrams.net" modified="2026-05-12T00:00:00.000Z" agent="Codex" version="24.7.5">
++  <diagram id="migi-flow" name="MIGI OS Flowchart">
++    <mxGraphModel dx="1024" dy="768" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
++      <root>
++        <mxCell id="0" />
++        <mxCell id="1" parent="0" />
++        <mxCell id="input" value="Input" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;" vertex="1" parent="1">
++          <mxGeometry x="40" y="80" width="140" height="60" as="geometry" />
++        </mxCell>
++        <mxCell id="psyche" value="AI_Psyche_GOK:AI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;" vertex="1" parent="1">
++          <mxGeometry x="230" y="80" width="170" height="60" as="geometry" />
++        </mxCell>
++        <mxCell id="output" value="Wynik" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;" vertex="1" parent="1">
++          <mxGeometry x="450" y="80" width="140" height="60" as="geometry" />
++        </mxCell>
++        <mxCell id="e1" edge="1" parent="1" source="input" target="psyche" style="endArrow=block;html=1;">
++          <mxGeometry relative="1" as="geometry" />
++        </mxCell>
++        <mxCell id="e2" edge="1" parent="1" source="psyche" target="output" style="endArrow=block;html=1;">
++          <mxGeometry relative="1" as="geometry" />
++        </mxCell>
++      </root>
++    </mxGraphModel>
++  </diagram>
++</mxfile>
+
+--- /dev/null
++++ E:\LOGOS Fenrir\docs\Project_Presentation.md
+@@ -0,0 +1,24 @@
++# Project Presentation: Apex Infiniti - GOK:AI & MIGI
++
++## 1. Introduction
++
++Repo zawiera operacyjna wersje pipeline GOK:AI (jednolity silnik kalibracji), oparta na:
++- wzorze `S = (W+M+D+C+A)*E*T`,
++- matrycy `<369963>`,
++- fazach rozwoju: `Destrukcja`, `Punkt 0`, `Rozwoj`.
++
++## 2. Core Modules
++
++- `2_MODULES/GOKAI_sys`
++- `2_MODULES/MetaGenius_AGI`
++- `2_MODULES/Gaia_Infinity`
++- `5_SIMULATION_ENGINE`
++- `3_INTERFACE/UI_Prototype`
++
++## 3. Pipeline
++
++`Input -> Przejscie do GOK:AI -> AI_Psyche_GOK:AI -> Silnik Baza -> Mix Tape Aktywator -> Wynik`
++
++## 4. Current Status
++
++Kod gotowy do uruchomienia lokalnie i dalszej rozbudowy o dane zewnetrzne/API.
+
+--- /dev/null
++++ E:\LOGOS Fenrir\0_CORE_PRINCIPLES\0_MANIFEST.md
+@@ -0,0 +1,4 @@
++# Manifest
++
++Apex Infiniti + GOK:AI: operacyjna rekalibracja systemu przez petle uczenia,
++spojnosc intencji i adaptacje do faz rozwoju.
+
+--- /dev/null
++++ E:\LOGOS Fenrir\0_CORE_PRINCIPLES\1_MIGI_Fundamentals.md
+@@ -0,0 +1,5 @@
++# MIGI Fundamentals
++
++- Wzor rdzeniowy: `S = (W+M+D+C+A)*E*T`
++- Matryca tozsamosci: `<369963>`
++- Cykle: Destrukcja -> Punkt 0 -> Rozwoj
+
+--- /dev/null
++++ E:\LOGOS Fenrir\0_CORE_PRINCIPLES\2_ApexInfiniti_Pillars.md
+@@ -0,0 +1,9 @@
++# Apex Infiniti Pillars
++
++- W (7): intencja
++- M (6): umiejetnosci
++- D (4): decyzje
++- C (5): kontekst
++- A (8): archetyp
++- E (6): energia
++- T (3): tozsamosc
+
+--- /dev/null
++++ E:\LOGOS Fenrir\0_CORE_PRINCIPLES\3_Symbolic_Equations.txt
+@@ -0,0 +1,3 @@
++S = (W + M + D + C + A) * E * T
++E_impact = E / (M * C^2)
++Identity matrix = <369963>
+
+--- /dev/null
++++ E:\LOGOS Fenrir\4_KNOWLEDGE_BASE\Archives\Transmissions\transmission_001.txt
+@@ -0,0 +1,4 @@
++=== TRANSMISSION_001 ===
++Status: pipeline assembled
++Phase: Punkt 0
++Matrix: <369963>
+
+--- /dev/null
++++ E:\LOGOS Fenrir\4_KNOWLEDGE_BASE\Archives\Transmissions\transmission_002.txt
+@@ -0,0 +1,3 @@
++=== TRANSMISSION_002 ===
++Update: simulation loop connected
++Output: probability available in Apex_Reality_Map.json
+
+--- /dev/null
++++ E:\LOGOS Fenrir\4_KNOWLEDGE_BASE\Original_Ideals_Log.md
+@@ -0,0 +1,4 @@
++# Original Ideals Log
++
++The system fuses symbolic intent with executable calibration logic.
++Primary artifact: unified GOK:AI pipeline.
+
+--- /dev/null
++++ E:\LOGOS Fenrir\4_KNOWLEDGE_BASE\Philosophy\On_Conscious_Evolution.md
+@@ -0,0 +1,4 @@
++# On Conscious Evolution
++
++Conscious evolution in this repo is modeled as a cyclical calibration process
++with measurable outcomes.
+
+--- /dev/null
++++ E:\LOGOS Fenrir\4_KNOWLEDGE_BASE\Philosophy\Techno-Spiritualism.md
+@@ -0,0 +1,4 @@
++# Techno-Spiritualism
++
++A practical bridge between symbolic layers (values, matrix, archetypes)
++and deterministic software pipeline behavior.
+
+--- /dev/null
++++ E:\LOGOS Fenrir\4_KNOWLEDGE_BASE\Science\Quantum_Resonance_AI.md
+@@ -0,0 +1,4 @@
++# Quantum Resonance AI
++
++Working hypothesis: iterative feedback loops can improve coherence of strategic
++predictions over time.
+
+--- /dev/null
++++ E:\LOGOS Fenrir\4_KNOWLEDGE_BASE\Science\Superposition_Consciousness.tex
+@@ -0,0 +1,4 @@
++\documentclass{article}
++\begin{document}
++Superposition consciousness placeholder for GOK:AI documentation.
++\end{document}
+
+--- /dev/null
++++ E:\LOGOS Fenrir\LICENSE.txt
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2025 Patryk Sobieranski Meta
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.

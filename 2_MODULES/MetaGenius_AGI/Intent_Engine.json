@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "date_created": "2026-05-12",
+    "system": "MetaGenius_AGI",
+    "purpose": "Intent engine for unified GOK:AI calibration pipeline"
+  },
+  "intent_config": {
+    "core_parameters": {
+      "W": 7,
+      "M": 6,
+      "D": 4,
+      "C": 5,
+      "A": 8,
+      "E": 6,
+      "T": 3
+    },
+    "identity_matrix": "369963",
+    "phase_rules": {
+      "Destrukcja": "stabilize",
+      "Punkt 0": "recalibrate",
+      "Rozwoj": "scale"
+    }
+  }
+}

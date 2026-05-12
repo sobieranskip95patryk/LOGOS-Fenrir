@@ -1,0 +1,3 @@
+S = (W + M + D + C + A) * E * T
+E_impact = E / (M * C^2)
+Identity matrix = <369963>

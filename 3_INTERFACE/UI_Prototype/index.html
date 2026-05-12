@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOK:AI - Unified Calibration UI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <h1>GOK:AI Unified Calibration Engine</h1>
+      <p>Pipeline: Input -> Przejscie -> AI_Psyche -> Silnik Baza -> Mix Tape -> Wynik</p>
+    </header>
+
+    <section class="card">
+      <h2>Status</h2>
+      <p><strong>Faza:</strong> <span id="phase">-</span></p>
+      <p><strong>Prawdopodobienstwo sukcesu:</strong> <span id="probability">-</span></p>
+      <p><strong>Energia (E):</strong> <span id="energy">-</span></p>
+      <p><strong>Strategia:</strong> <span id="focus">-</span></p>
+    </section>
+
+    <section class="card">
+      <h2>Matryca Tozsamosci</h2>
+      <p id="matrix">&lt;369963&gt;</p>
+      <button id="refresh">Odswiez status</button>
+    </section>
+
+    <section class="card">
+      <h2>Surowe Dane</h2>
+      <pre id="raw">ladowanie...</pre>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

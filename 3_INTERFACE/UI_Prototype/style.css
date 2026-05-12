@@ -1,0 +1,75 @@
+:root {
+  --bg: #0c1220;
+  --panel: #121a2b;
+  --ink: #e6eefb;
+  --accent: #4cd4b0;
+  --accent2: #5ea7ff;
+  --line: #2a3b58;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at 20% 10%, #1a2440 0%, var(--bg) 55%);
+  min-height: 100vh;
+}
+
+.container {
+  width: min(1000px, 92vw);
+  margin: 2rem auto;
+  display: grid;
+  gap: 1rem;
+}
+
+.hero,
+.card {
+  background: linear-gradient(180deg, #19233a 0%, var(--panel) 100%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+}
+
+.hero h1 {
+  margin: 0 0 0.4rem;
+  color: var(--accent);
+}
+
+.card h2 {
+  margin-top: 0;
+  color: var(--accent2);
+}
+
+#matrix {
+  font-size: 1.3rem;
+  letter-spacing: 0.2rem;
+}
+
+button {
+  background: var(--accent);
+  border: none;
+  color: #04211b;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.05);
+}
+
+pre {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  max-height: 380px;
+  overflow: auto;
+  background: #0c1424;
+  border: 1px solid #24334f;
+  padding: 0.8rem;
+  border-radius: 8px;
+}

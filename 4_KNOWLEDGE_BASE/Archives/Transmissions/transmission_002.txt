@@ -1,0 +1,3 @@
+=== TRANSMISSION_002 ===
+Update: simulation loop connected
+Output: probability available in Apex_Reality_Map.json
